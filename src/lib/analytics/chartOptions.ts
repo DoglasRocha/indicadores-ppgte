@@ -83,7 +83,7 @@ export function buildIdiChartOption(points: IdiPoint[]): EChartsCoreOption {
       {
         name: 'IDI Docente (Novos Ingressantes)',
         type: 'line',
-        connectNulls: false,
+        connectNulls: true,
         data: points.map((p) => (p.idiDocente !== null ? Number(p.idiDocente.toFixed(1)) : null)),
         symbol: 'triangle',
         symbolSize: 9,

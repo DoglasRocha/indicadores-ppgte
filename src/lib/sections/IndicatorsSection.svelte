@@ -117,7 +117,7 @@
         badge="Indicador IDI"
         tipId="tip-idi"
         tipTitle="Cálculo do IDI"
-        tipDescription="Discentes: proporção anual e acumulada de ingressantes com Sexo = 'F' ou renda familiar mensal até 2 salários mínimos. Docentes: proporção anual e acumulada (com propagação forward-fill nos anos sem novas entradas) de docentes com Gênero = 'F'."
+        tipDescription="Discentes: proporção anual e acumulada de ingressantes com Sexo = 'F' ou renda familiar mensal até 2 salários mínimos. Docentes: proporção anual e acumulada de docentes com Gênero = 'F'; em anos sem novas entradas docentes, repete-se o valor do ano anterior."
       >
         <EChart option={idiOption} height="400px" ariaLabel="Gráfico de evolução do IDI discente e docente" />
       </ChartCard>

@@ -180,7 +180,20 @@ export function computeIdiSeries(
     docenteStatsByYear.set(ano, { annual, cumulative });
   }
 
+  let lastDocenteAnnual: number | null = null;
   let lastDocenteAccumulated: number | null = null;
+
+  // Caso existam docentes cadastrados antes do primeiro ano discente, inicializa o último valor conhecido
+  const firstDiscenteYear = anosDiscentes[0];
+  for (const anoDoc of anosDocentes) {
+    if (anoDoc < firstDiscenteYear) {
+      const priorStat = docenteStatsByYear.get(anoDoc);
+      if (priorStat) {
+        lastDocenteAnnual = priorStat.annual;
+        lastDocenteAccumulated = priorStat.cumulative;
+      }
+    }
+  }
 
   return anosDiscentes.map((ano) => {
     const exactRows = merged.filter((r) => r.ano === ano);
@@ -198,6 +211,7 @@ export function computeIdiSeries(
 
     const docStat = docenteStatsByYear.get(ano);
     if (docStat) {
+      lastDocenteAnnual = docStat.annual;
       lastDocenteAccumulated = docStat.cumulative;
     }
 
@@ -205,7 +219,7 @@ export function computeIdiSeries(
       ano,
       idiDiscente,
       idiDiscenteAcumulado,
-      idiDocente: docStat ? docStat.annual : null,
+      idiDocente: lastDocenteAnnual,
       idiDocenteAcumulado: lastDocenteAccumulated
     };
   });

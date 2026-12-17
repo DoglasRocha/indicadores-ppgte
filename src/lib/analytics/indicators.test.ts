@@ -65,11 +65,11 @@ describe('PPGTE analytical indicators', () => {
     expect(idi[0].idiDocente).toBeCloseTo(50, 5);
     expect(idi[0].idiDocenteAcumulado).toBeCloseTo(50, 5);
 
-    // 2022: 333 é F -> 100% anual; acumulado 2/3 = 66.6667%; docente ffill = 50%
+    // 2022: 333 é F -> 100% anual; acumulado 2/3 = 66.6667%; sem docentes em 2022, repete o ano anterior (50%)
     expect(idi[1].ano).toBe(2022);
     expect(idi[1].idiDiscente).toBeCloseTo(100, 5);
     expect(idi[1].idiDiscenteAcumulado).toBeCloseTo(66.6667, 2);
-    expect(idi[1].idiDocente).toBeNull();
+    expect(idi[1].idiDocente).toBeCloseTo(50, 5);
     expect(idi[1].idiDocenteAcumulado).toBeCloseTo(50, 5);
   });
 

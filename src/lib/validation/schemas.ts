@@ -48,7 +48,7 @@ export const DATASET_SCHEMAS: Record<DatasetKey, DatasetSchema> = {
     key: 'discentes',
     title: 'Corpo Discente Anonimizado',
     shortTitle: 'Discentes',
-    expectedFileName: 'Corpo discente PPGTE Anonimizado.xlsx',
+    expectedFileName: 'corpo_discente_PPGTE.xlsx',
     acceptedExtensions: ['.xlsx', '.xls', '.csv'],
     acceptAttr: '.xlsx,.xls,.csv',
     description:
@@ -79,7 +79,7 @@ export const DATASET_SCHEMAS: Record<DatasetKey, DatasetSchema> = {
     key: 'docentes',
     title: 'Corpo Docente PPGTE',
     shortTitle: 'Docentes',
-    expectedFileName: 'Docentes PPGTE - Página1.csv',
+    expectedFileName: 'docentes_ppgte.csv',
     acceptedExtensions: ['.csv', '.xlsx', '.xls'],
     acceptAttr: '.csv,.xlsx,.xls',
     description:

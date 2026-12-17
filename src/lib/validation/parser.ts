@@ -26,6 +26,21 @@ function normalizeNullableText(value: unknown): string | null {
   return txt;
 }
 
+function getDataRange(data: any) {
+  const cellNamesWithValues = Object.entries(data)
+    .filter(([key, value]) => Boolean(value?.v))
+    .map(([key]) => key);
+
+  if (cellNamesWithValues.length === 0) return 'A1:A1'; // evita erro se a planilha estiver vazia
+
+  const cellsWithValues = cellNamesWithValues.map(cell => XLSX.utils.decode_cell(cell));
+  const maxRow = Math.max(...cellsWithValues.map(cell => cell.r));
+  const maxColumn = Math.max(...cellsWithValues.map(cell => cell.c));
+  const lastCellName = XLSX.utils.encode_cell({ c: maxColumn, r: maxRow });
+
+  return `A1:${lastCellName}`;
+}
+
 function normalizeCpf(value: unknown): string {
   // Preserva string exatamente como no notebook (.astype(str).str.strip()), removendo sufixo .0 de floats do Excel
   const txt = normalizeCellText(value);
@@ -51,6 +66,7 @@ async function parseFileToRawRows(
       throw new Error('A planilha Excel não possui nenhuma aba.');
     }
     const sheet = workbook.Sheets[firstSheetName];
+    sheet['!ref'] = getDataRange(sheet)
     const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
       header: 1,
       defval: ''

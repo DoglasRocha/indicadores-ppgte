@@ -1,21 +1,33 @@
 <script lang="ts">
-  import { AlertCircle, CheckCircle2, FileSpreadsheet, Upload, X } from '@lucide/svelte';
+  import {
+    AlertCircle,
+    CheckCircle2,
+    FileSpreadsheet,
+    Upload,
+    X,
+  } from "@lucide/svelte";
   import type {
     DatasetKey,
     DefesaRow,
     DiscenteRow,
     DocenteRow,
     InscricaoRow,
-    LoadedDataset
-  } from '../types';
-  import { DATASET_SCHEMAS } from '../validation/schemas';
-  import { parseAndValidateDataset } from '../validation/parser';
-  import Toggletip from './Toggletip.svelte';
+    LoadedDataset,
+  } from "../types";
+  import { DATASET_SCHEMAS } from "../validation/schemas";
+  import { parseAndValidateDataset } from "../validation/parser";
+  import Toggletip from "./Toggletip.svelte";
 
   interface Props {
     datasetKey: DatasetKey;
-    loaded: LoadedDataset<InscricaoRow | DiscenteRow | DocenteRow | DefesaRow> | null;
-    onload: (dataset: LoadedDataset<InscricaoRow | DiscenteRow | DocenteRow | DefesaRow>) => void;
+    loaded: LoadedDataset<
+      InscricaoRow | DiscenteRow | DocenteRow | DefesaRow
+    > | null;
+    onload: (
+      dataset: LoadedDataset<
+        InscricaoRow | DiscenteRow | DocenteRow | DefesaRow
+      >,
+    ) => void;
     onclear: (key: DatasetKey) => void;
   }
 
@@ -39,11 +51,13 @@
       onload(result);
     } catch (err) {
       parseException =
-        err instanceof Error ? err.message : 'Erro desconhecido ao processar arquivo.';
+        err instanceof Error
+          ? err.message
+          : "Erro desconhecido ao processar arquivo.";
     } finally {
       isReading = false;
       if (fileInputEl) {
-        fileInputEl.value = '';
+        fileInputEl.value = "";
       }
     }
   }
@@ -72,17 +86,22 @@
 <article
   class="flex flex-col justify-between rounded-xl border bg-white p-4 shadow-xs transition
     {loaded?.validation.valid
-      ? 'border-[#1B9E77]/45 ring-1 ring-[#1B9E77]/15'
-      : loaded && !loaded.validation.valid
-        ? 'border-[#E52207]/60 bg-[#FFF5F5]/40'
-        : 'border-[#DFE2EB]'}"
+    ? 'border-[#1B9E77]/45 ring-1 ring-[#1B9E77]/15'
+    : loaded && !loaded.validation.valid
+      ? 'border-[#E52207]/60 bg-[#FFF5F5]/40'
+      : 'border-[#DFE2EB]'}"
 >
   <div>
     <div class="mb-2 flex items-start justify-between gap-2">
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
-          <FileSpreadsheet class="h-4 w-4 shrink-0 text-[#005DB7]" aria-hidden="true" />
-          <h3 class="font-display truncate text-sm font-semibold text-[#0D1117]">
+          <FileSpreadsheet
+            class="h-4 w-4 shrink-0 text-[#005DB7]"
+            aria-hidden="true"
+          />
+          <h3
+            class="font-display truncate text-sm font-semibold text-[#0D1117]"
+          >
             {schema.title}
           </h3>
           <Toggletip
@@ -96,7 +115,11 @@
           />
         </div>
         <p class="mt-0.5 text-xs text-[#7A7A7A]">
-          Esperado: <code class="rounded bg-[#F6F6F6] px-1 py-0.5 text-[11px] text-[#003063]">{schema.expectedFileName}</code>
+          Esperado: <code
+            class="rounded bg-[#F6F6F6] px-1 py-0.5 text-[11px] text-[#003063]"
+          >
+            {schema.expectedFileName}
+          </code>
         </p>
       </div>
 
@@ -123,8 +146,8 @@
       ondragleave={handleDragLeave}
       class="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-3 py-4 text-center transition
         {isDragging
-          ? 'border-[#005DB7] bg-[#FFF8DF]'
-          : 'border-[#DFE2EB] bg-[#FAFDFD] hover:border-[#005DB7] hover:bg-[#F6F6F6]'}"
+        ? 'border-[#005DB7] bg-[#FFF8DF]'
+        : 'border-[#DFE2EB] bg-[#FAFDFD] hover:border-[#005DB7] hover:bg-[#F6F6F6]'}"
     >
       <input
         bind:this={fileInputEl}
@@ -139,7 +162,7 @@
         {#if isReading}
           Lendo e validando cabeçalhos...
         {:else}
-          Clique ou arraste o arquivo ({schema.acceptedExtensions.join(', ')})
+          Clique ou arraste o arquivo ({schema.acceptedExtensions.join(", ")})
         {/if}
       </span>
       <span class="mt-0.5 text-[11px] text-[#7A7A7A]">
@@ -151,8 +174,13 @@
   <!-- Resultado da Validação -->
   <div class="mt-3 space-y-2">
     {#if parseException}
-      <div class="flex items-start gap-2 rounded-lg border border-[#E52207]/40 bg-[#FFF5F5] p-2.5 text-xs text-[#991B1B]">
-        <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-[#E52207]" aria-hidden="true" />
+      <div
+        class="flex items-start gap-2 rounded-lg border border-[#E52207]/40 bg-[#FFF5F5] p-2.5 text-xs text-[#991B1B]"
+      >
+        <AlertCircle
+          class="mt-0.5 h-4 w-4 shrink-0 text-[#E52207]"
+          aria-hidden="true"
+        />
         <div>
           <p class="font-semibold">Erro na leitura do arquivo</p>
           <p class="mt-0.5">{parseException}</p>
@@ -160,29 +188,42 @@
       </div>
     {:else if loaded}
       {#if loaded.validation.valid}
-        <div class="rounded-lg border border-[#1B9E77]/30 bg-[#ECFDF5] p-2.5 text-xs text-[#065F46]">
+        <div
+          class="rounded-lg border border-[#1B9E77]/30 bg-[#ECFDF5] p-2.5 text-xs text-[#065F46]"
+        >
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 class="h-4 w-4 shrink-0 text-[#1B9E77]" aria-hidden="true" />
+              <CheckCircle2
+                class="h-4 w-4 shrink-0 text-[#1B9E77]"
+                aria-hidden="true"
+              />
               Cabeçalhos validados
             </span>
             {#if loaded.isDemo}
-              <span class="rounded bg-[#FFBE00] px-1.5 py-0.5 text-[10px] font-bold text-[#0D1117]">
+              <span
+                class="rounded bg-[#FFBE00] px-1.5 py-0.5 text-[10px] font-bold text-[#0D1117]"
+              >
                 DEMO
               </span>
             {/if}
           </div>
-          <p class="mt-1 truncate text-[11px] text-[#047857]" title={loaded.fileName}>
+          <p
+            class="mt-1 truncate text-[11px] text-[#047857]"
+            title={loaded.fileName}
+          >
             Arquivo: <strong>{loaded.fileName}</strong>
           </p>
           <p class="mt-0.5 text-[11px]">
             {loaded.validation.totalRows} linha(s) lida(s)
             {#if loaded.validation.filteredRows !== undefined && loaded.validation.filteredRows !== loaded.validation.totalRows}
-              · <strong>{loaded.validation.filteredRows}</strong> válida(s) para o PPGTE
+              · <strong>{loaded.validation.filteredRows}</strong> válida(s) para
+              o PPGTE
             {/if}
           </p>
           {#if loaded.validation.warnings.length > 0}
-            <ul class="mt-1.5 space-y-0.5 border-t border-[#1B9E77]/20 pt-1 text-[11px] text-[#92400E]">
+            <ul
+              class="mt-1.5 space-y-0.5 border-t border-[#1B9E77]/20 pt-1 text-[11px] text-[#92400E]"
+            >
               {#each loaded.validation.warnings as warn}
                 <li>• {warn}</li>
               {/each}
@@ -190,9 +231,14 @@
           {/if}
         </div>
       {:else}
-        <div class="rounded-lg border border-[#E52207]/50 bg-[#FFF5F5] p-2.5 text-xs text-[#991B1B]">
+        <div
+          class="rounded-lg border border-[#E52207]/50 bg-[#FFF5F5] p-2.5 text-xs text-[#991B1B]"
+        >
           <div class="flex items-center gap-1.5 font-semibold">
-            <AlertCircle class="h-4 w-4 shrink-0 text-[#E52207]" aria-hidden="true" />
+            <AlertCircle
+              class="h-4 w-4 shrink-0 text-[#E52207]"
+              aria-hidden="true"
+            />
             Validação de cabeçalhos falhou
           </div>
           <p class="mt-1 truncate text-[11px]" title={loaded.fileName}>
@@ -205,12 +251,16 @@
           </ul>
           {#if loaded.validation.missingHeaders.length > 0}
             <div class="mt-2">
-              <p class="text-[10px] font-semibold uppercase tracking-wide text-[#B91C1C]">
+              <p
+                class="text-[10px] font-semibold uppercase tracking-wide text-[#B91C1C]"
+              >
                 Colunas faltantes:
               </p>
               <div class="mt-1 flex flex-wrap gap-1">
                 {#each loaded.validation.missingHeaders as col}
-                  <span class="rounded bg-[#FEE2E2] px-1.5 py-0.5 font-mono text-[10px] text-[#991B1B]">
+                  <span
+                    class="rounded bg-[#FEE2E2] px-1.5 py-0.5 font-mono text-[10px] text-[#991B1B]"
+                  >
                     {col}
                   </span>
                 {/each}
@@ -219,12 +269,16 @@
           {/if}
           {#if loaded.validation.foundHeaders.length > 0}
             <div class="mt-2">
-              <p class="text-[10px] font-semibold uppercase tracking-wide text-[#475569]">
+              <p
+                class="text-[10px] font-semibold uppercase tracking-wide text-[#475569]"
+              >
                 Encontradas no arquivo:
               </p>
               <div class="mt-1 flex flex-wrap gap-1">
                 {#each loaded.validation.foundHeaders.slice(0, 8) as col}
-                  <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#475569] border border-[#DFE2EB]">
+                  <span
+                    class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#475569] border border-[#DFE2EB]"
+                  >
                     {col}
                   </span>
                 {/each}
@@ -239,8 +293,14 @@
         </div>
       {/if}
     {:else}
-      <div class="rounded-lg bg-[#F6F6F6] px-2.5 py-2 text-[11px] text-[#475569]">
-        Aguardando envio · Necessário para: <span class="font-medium text-[#0D1117]">{schema.usedBy[0]}</span>
+      <div
+        class="rounded-lg bg-[#F6F6F6] px-2.5 py-2 text-[11px] text-[#475569]"
+      >
+        Aguardando envio · Necessário para: <span
+          class="font-medium text-[#0D1117]"
+        >
+          {schema.usedBy[0]}
+        </span>
       </div>
     {/if}
   </div>

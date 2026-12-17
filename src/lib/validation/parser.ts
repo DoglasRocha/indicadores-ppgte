@@ -26,7 +26,7 @@ function normalizeNullableText(value: unknown): string | null {
   return txt;
 }
 
-function getDataRange(data: any) {
+function getDataRange(data: XLSX.WorkSheet) {
   const cellNamesWithValues = Object.entries(data)
     .filter(([key, value]) => Boolean(value?.v))
     .map(([key]) => key);

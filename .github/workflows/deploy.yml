@@ -29,14 +29,17 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
+        working-directory: ./painel
         run: npm ci
 
       - name: Executar testes e checagem de tipos
+        working-directory: ./painel
         run: |
           npm run test
           npm run check
 
       - name: Compilar aplicação (Vite)
+        working-directory: ./painel
         run: npm run build
 
       - name: Configurar GitHub Pages
@@ -45,7 +48,7 @@ jobs:
       - name: Enviar artefato do build
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./dist
+          path: ./painel/dist
 
   deploy:
     environment:

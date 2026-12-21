@@ -9,3 +9,11 @@ coverage/
 .DS_Store
 *.ipynb
 .agents/
+*.csv
+*.xlsx
+*.json
+*.html
+*.pdf
+__pycache__/
+.venv/
+venv/

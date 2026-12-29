@@ -10,9 +10,11 @@
     LoadedDataset
   } from './lib/types';
   import { mergeDiscentesInscricoes } from './lib/analytics/indicators';
+  import { DEFAULT_FILTERS, filterMerged, type ChartFilters } from './lib/analytics/filters';
   import { buildDemoDatasets } from './lib/data/demoData';
   import Header from './lib/components/Header.svelte';
   import Footer from './lib/components/Footer.svelte';
+  import FilterBar from './lib/components/FilterBar.svelte';
   import OverviewUploadSection from './lib/sections/OverviewUploadSection.svelte';
   import IndicatorsSection from './lib/sections/IndicatorsSection.svelte';
   import ComplementaryMapsSection from './lib/sections/ComplementaryMapsSection.svelte';
@@ -20,6 +22,7 @@
   type TabKey = 'upload' | 'indicadores' | 'complementares';
 
   let activeTab = $state<TabKey>('upload');
+  let filters = $state<ChartFilters>(DEFAULT_FILTERS);
   let datasets = $state<DatasetState>({
     inscricoes: null,
     discentes: null,
@@ -51,6 +54,10 @@
   );
 
   const merged = $derived(mergeDiscentesInscricoes(validDiscentes, validInscricoes));
+  const filteredCount = $derived(filterMerged(merged, filters).length);
+  const showFilters = $derived(
+    merged.length > 0 || (activeTab === 'indicadores' && validDefesas.length > 0)
+  );
 
   function handleUpload(
     dataset: LoadedDataset<InscricaoRow | DiscenteRow | DocenteRow | DefesaRow>
@@ -76,6 +83,7 @@
   }
 
   function handleResetAll() {
+    filters = DEFAULT_FILTERS;
     datasets = {
       inscricoes: null,
       discentes: null,
@@ -155,6 +163,14 @@
 
   <!-- Conteúdo Principal -->
   <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+    {#if activeTab !== 'upload' && showFilters}
+      <FilterBar
+        {filters}
+        {filteredCount}
+        totalCount={merged.length}
+        onChange={(next) => (filters = next)}
+      />
+    {/if}
     {#if activeTab === 'upload'}
       <div role="tabpanel" aria-labelledby="tab-upload">
         <OverviewUploadSection
@@ -169,6 +185,7 @@
       <div role="tabpanel" aria-labelledby="tab-indicadores">
         <IndicatorsSection
           {merged}
+          {filters}
           docentes={validDocentes}
           defesas={validDefesas}
           onGoToUpload={() => (activeTab = 'upload')}
@@ -178,6 +195,7 @@
       <div role="tabpanel" aria-labelledby="tab-complementares">
         <ComplementaryMapsSection
           {merged}
+          {filters}
           onGoToUpload={() => (activeTab = 'upload')}
         />
       </div>

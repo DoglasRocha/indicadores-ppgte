@@ -10,7 +10,9 @@
     computeGeoDistribution,
     computeStackedBreakdown
   } from '../analytics/indicators';
+  import { buildStableColors, filterMerged, type ChartFilters } from '../analytics/filters';
   import {
+    PPGTE_PALETTE,
     buildAnnualCumulativeOption,
     buildBrazilMapOption,
     buildStackedPercentOption
@@ -20,10 +22,11 @@
 
   interface Props {
     merged: MergedDiscenteRow[];
+    filters: ChartFilters;
     onGoToUpload: () => void;
   }
 
-  let { merged, onGoToUpload }: Props = $props();
+  let { merged, filters, onGoToUpload }: Props = $props();
 
   let mapReady = $state(Boolean(echarts.getMap('brazil')));
   let mapError = $state<string | null>(null);
@@ -62,29 +65,53 @@
     'Não sabe': '#7A7A7A'
   };
 
+  const filtered = $derived(filterMerged(merged, filters));
+
   const gradBreakdown = $derived(
-    computeStackedBreakdown(merged, (r) => r.graduacao_obtida_em, {
+    computeStackedBreakdown(filtered, (r) => r.graduacao_obtida_em, {
       highlightCategories: UNIVERSIDADES_PUBLICAS
     })
   );
   const publicasSeries = $derived(
-    computeAnnualCumulativeSeries(merged, (r) =>
+    computeAnnualCumulativeSeries(filtered, (r) =>
       UNIVERSIDADES_PUBLICAS.has(r.graduacao_obtida_em)
     )
   );
-  const conheceuBreakdown = $derived(computeStackedBreakdown(merged, (r) => r.como_conheceu));
+  const conheceuBreakdown = $derived(computeStackedBreakdown(filtered, (r) => r.como_conheceu));
   const trabalhoBreakdown = $derived(
-    computeStackedBreakdown(merged, (r) => r.tera_necessidade_de_trabalhar)
+    computeStackedBreakdown(filtered, (r) => r.tera_necessidade_de_trabalhar)
   );
   const cidadeBreakdown = $derived(
-    computeStackedBreakdown(merged, (r) => r['Local Nascimento'], { topN: 5 })
+    computeStackedBreakdown(filtered, (r) => r['Local Nascimento'], { topN: 5 })
   );
   const estadoBreakdown = $derived(
-    computeStackedBreakdown(merged, (r) => r['Estado Nascimento'], { topN: 4 })
+    computeStackedBreakdown(filtered, (r) => r['Estado Nascimento'], { topN: 4 })
   );
 
-  const geoCities = $derived(computeGeoDistribution(merged, 'city'));
-  const geoStates = $derived(computeGeoDistribution(merged, 'state'));
+  const conheceuColors = $derived(
+    buildStableColors(
+      computeStackedBreakdown(merged, (r) => r.como_conheceu),
+      conheceuBreakdown,
+      PPGTE_PALETTE
+    )
+  );
+  const cidadeColors = $derived(
+    buildStableColors(
+      computeStackedBreakdown(merged, (r) => r['Local Nascimento'], { topN: 5 }),
+      cidadeBreakdown,
+      PPGTE_PALETTE
+    )
+  );
+  const estadoColors = $derived(
+    buildStableColors(
+      computeStackedBreakdown(merged, (r) => r['Estado Nascimento'], { topN: 4 }),
+      estadoBreakdown,
+      PPGTE_PALETTE
+    )
+  );
+
+  const geoCities = $derived(computeGeoDistribution(filtered, 'city'));
+  const geoStates = $derived(computeGeoDistribution(filtered, 'state'));
 
   const gradOption = $derived(buildStackedPercentOption(gradBreakdown, GRAD_COLORS));
   const publicasOption = $derived(
@@ -98,10 +125,10 @@
       yAxisLabel: 'Representatividade (%)'
     })
   );
-  const conheceuOption = $derived(buildStackedPercentOption(conheceuBreakdown));
+  const conheceuOption = $derived(buildStackedPercentOption(conheceuBreakdown, conheceuColors));
   const trabalhoOption = $derived(buildStackedPercentOption(trabalhoBreakdown, TRABALHO_COLORS));
-  const cidadeOption = $derived(buildStackedPercentOption(cidadeBreakdown));
-  const estadoOption = $derived(buildStackedPercentOption(estadoBreakdown));
+  const cidadeOption = $derived(buildStackedPercentOption(cidadeBreakdown, cidadeColors));
+  const estadoOption = $derived(buildStackedPercentOption(estadoBreakdown, estadoColors));
 
   const mapCitiesOption = $derived(
     buildBrazilMapOption(geoCities, {
@@ -140,6 +167,10 @@
       >
         Ir para Upload
       </button>
+    </div>
+  {:else if filtered.length === 0}
+    <div class="rounded-xl border border-[#DFE2EB] bg-white p-5 text-sm text-[#475569]">
+      Nenhum ingressante corresponde aos filtros selecionados.
     </div>
   {:else}
     <!-- Origem da Graduação -->

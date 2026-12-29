@@ -16,17 +16,19 @@
     buildIdiChartOption,
     buildStackedPercentOption
   } from '../analytics/chartOptions';
+  import { filterDefesas, filterMerged, type ChartFilters } from '../analytics/filters';
   import ChartCard from '../components/ChartCard.svelte';
   import EChart from '../components/EChart.svelte';
 
   interface Props {
     merged: MergedDiscenteRow[];
+    filters: ChartFilters;
     docentes: DocenteRow[];
     defesas: DefesaRow[];
     onGoToUpload: () => void;
   }
 
-  let { merged, docentes, defesas, onGoToUpload }: Props = $props();
+  let { merged, filters, docentes, defesas, onGoToUpload }: Props = $props();
 
   const RENDA_COLORS: Record<string, string> = {
     'Até um salário mínimo': '#D95F02',
@@ -40,23 +42,61 @@
 
   const RENDA_ORDER = Object.keys(RENDA_COLORS);
 
-  const idiPoints = $derived(computeIdiSeries(merged, docentes));
+  const filtered = $derived(filterMerged(merged, filters));
+  const filteredByNivel = $derived(filterMerged(merged, { nivel: filters.nivel, genero: 'todos' }));
+  const filteredDefesas = $derived(filterDefesas(defesas, filters.nivel));
+
+  const idiNote = $derived.by(() => {
+    const parts: string[] = [];
+    if (filters.genero === 'F') {
+      parts.push(
+        'Com o filtro Mulheres, o IDI discente é sempre 100%, pois toda mulher é contada como grupo sub-representado.'
+      );
+    } else if (filters.genero === 'M') {
+      parts.push('Com o filtro Homens, o IDI discente reflete apenas a renda familiar até 2 SM.');
+    }
+    if (docentes.length > 0 && (filters.genero !== 'todos' || filters.nivel !== 'todos')) {
+      parts.push('Os filtros não se aplicam aos docentes.');
+    }
+    return parts.join(' ');
+  });
+  const mulheresNote = $derived(
+    filters.genero === 'todos'
+      ? ''
+      : 'O filtro de gênero não se aplica a este gráfico, que já mede a proporção de mulheres.'
+  );
+  const icdbNote = $derived.by(() => {
+    const parts: string[] = [];
+    if (filters.genero !== 'todos') {
+      parts.push(
+        'O filtro de gênero não se aplica a este gráfico: a base de defesas não informa o gênero de quem defende.'
+      );
+    }
+    if (filteredDefesas.semNivel > 0) {
+      parts.push(
+        `${filteredDefesas.semNivel} defesa(s) sem mestrado ou doutorado na coluna "nivel" ficaram de fora.`
+      );
+    }
+    return parts.join(' ');
+  });
+
+  const idiPoints = $derived(computeIdiSeries(filtered, docentes));
   const mulheresPoints = $derived(
-    computeAnnualCumulativeSeries(merged, (r) => r.Sexo === 'F')
+    computeAnnualCumulativeSeries(filteredByNivel, (r) => r.Sexo === 'F')
   );
   const rendaStacked = $derived(
-    computeStackedBreakdown(merged, (r) => r.renda_mensal_familiar, {
+    computeStackedBreakdown(filtered, (r) => r.renda_mensal_familiar, {
       highlightCategories: FAIXAS_BAIXA_RENDA,
       orderedCategories: RENDA_ORDER
     })
   );
   const baixaRendaPoints = $derived(
-    computeAnnualCumulativeSeries(merged, (r) =>
+    computeAnnualCumulativeSeries(filtered, (r) =>
       FAIXAS_BAIXA_RENDA.has(r.renda_mensal_familiar)
     )
   );
-  const diversityEvolution = $derived(computeDiversityEvolution(merged, docentes));
-  const icdb = $derived(computeIcdb(defesas));
+  const diversityEvolution = $derived(computeDiversityEvolution(filtered, docentes));
+  const icdb = $derived(computeIcdb(filteredDefesas.rows));
 
   const idiOption = $derived(buildIdiChartOption(idiPoints));
   const mulheresOption = $derived(
@@ -110,13 +150,18 @@
     </div>
   {:else}
     <!-- IDI: Discentes vs Docentes -->
-    {#if merged.length > 0}
+    {#if merged.length > 0 && filtered.length === 0}
+      <div class="rounded-xl border border-[#DFE2EB] bg-white p-5 text-sm text-[#475569]">
+        Nenhum ingressante corresponde aos filtros selecionados.
+      </div>
+    {:else if merged.length > 0}
       <ChartCard
         title="Evolução do Indicador de Diversidade e Inclusão (IDI) — Discentes vs. Docentes"
         subtitle="Percentual de representatividade de grupos sub-representados (Sexo F ou renda familiar até 2 SM para discentes; Gênero F para docentes)"
         badge="Indicador IDI"
         tipId="tip-idi"
         tipTitle="Cálculo do IDI"
+        note={idiNote}
         tipDescription="Discentes: proporção anual e acumulada de ingressantes com Sexo = 'F' ou renda familiar mensal até 2 salários mínimos. Docentes: proporção anual e acumulada de docentes com Gênero = 'F'; em anos sem novas entradas docentes, repete-se o valor do ano anterior."
       >
         <EChart option={idiOption} height="400px" ariaLabel="Gráfico de evolução do IDI discente e docente" />
@@ -128,6 +173,7 @@
           title="Proporção de Mulheres Ingressantes (Anual vs. Acumulado)"
           subtitle="Recorte de gênero feminino no corpo discente pareado do PPGTE"
           badge="Breakdown IDI"
+          note={mulheresNote}
         >
           <EChart option={mulheresOption} height="360px" ariaLabel="Proporção de mulheres ingressantes por ano" />
         </ChartCard>
@@ -138,6 +184,7 @@
           badge="Evolução Anual"
           tipId="tip-evolucao"
           tipTitle="Crescimento Ano a Ano"
+          note={idiNote}
           tipDescription="Calcula a variação percentual (pct_change × 100) do IDI anual de cada grupo em relação ao ano imediatamente anterior com registro."
         >
           {#if diversityEvolution.length > 0}
@@ -182,6 +229,7 @@
         badge="Indicador ICDB"
         tipId="tip-icdb"
         tipTitle="Classificação ICDB"
+        note={icdbNote}
         tipDescription="Analisa registros com 'participantes_banca' preenchido, exclui registros indefinidos (sem os termos 'Profa. Dra.' ou 'Prof. Dr.') e calcula a participação feminina em bancas exclusivas ou mistas."
       >
         <div class="grid grid-cols-1 items-center gap-6 lg:grid-cols-3">
@@ -190,7 +238,7 @@
               <EChart option={icdbOption} height="360px" ariaLabel="Composição de gênero das bancas de defesa" />
             {:else}
               <p class="py-12 text-center text-sm text-[#7A7A7A]">
-                Nenhuma banca válida com os padrões "Profa. Dra." ou "Prof. Dr." foi identificada.
+                Nenhuma banca válida com os padrões "Profa. Dra." ou "Prof. Dr." foi identificada{filters.nivel === 'todos' ? '' : ` para ${filters.nivel}`}.
               </p>
             {/if}
           </div>

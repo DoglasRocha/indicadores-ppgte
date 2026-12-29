@@ -9,6 +9,7 @@
     tipId?: string;
     tipTitle?: string;
     tipDescription?: string;
+    note?: string;
     children: Snippet;
   }
 
@@ -19,6 +20,7 @@
     tipId = '',
     tipTitle = '',
     tipDescription = '',
+    note = '',
     children
   }: Props = $props();
 </script>
@@ -49,6 +51,12 @@
       {/if}
     </div>
   </header>
+
+  {#if note}
+    <p class="mb-3 rounded-md border-l-4 border-[#005DB7] bg-[#F6F6F6] px-3 py-2 text-xs text-[#475569]">
+      {note}
+    </p>
+  {/if}
 
   <div>
     {@render children()}
